@@ -88,6 +88,7 @@ class Keeper:
         self.running: str | None = None
         self.lock = asyncio.Lock()
         self.closing = False
+        self.reading: set[asyncio.Future[Any]] = set()  # queries that are going on
         self.started = time.monotonic()
 
     # -- start and stop ----------------------------------------------------
@@ -132,6 +133,10 @@ class Keeper:
         """Stop waiting for the database and write everything down."""
         self.closing = True
         database.closing.set()
+        # also those nobody waits for any more, like a preview of a closed page: a query
+        # that is still going on when the recorder closes its connections crashes Python
+        if self.reading:
+            await asyncio.wait(set(self.reading))
         async with self.lock:
             await self.async_save()
 
@@ -202,9 +207,23 @@ class Keeper:
             },
         )
 
-    def _db(self, function: Callable[..., Any], *args: Any) -> Any:
+    async def _db(self, function: Callable[..., Any], *args: Any) -> Any:
+        """Run a query on the recorder's threads; none is started while stopping."""
+        if self.closing:
+            raise database.Closing
         instance = get_instance(self.hass)
-        return instance.async_add_executor_job(function, instance, *args)
+        query = instance.async_add_executor_job(function, instance, *args)
+        self.reading.add(query)
+        query.add_done_callback(self._read)
+        # not awaited itself: a cancelled caller does not stop the thread, so it stays in the set
+        await asyncio.wait((query,))
+        return query.result()
+
+    @callback
+    def _read(self, query: asyncio.Future[Any]) -> None:
+        self.reading.discard(query)
+        if not query.cancelled():
+            query.exception()  # seen, also when the caller is gone
 
     async def async_look(self) -> None:
         """Follow renames, measure, and work out what is wrong."""
@@ -220,6 +239,8 @@ class Keeper:
             if not async_migration_in_progress(self.hass):
                 self.meta = await self._db(database.names)
                 self.size = await self._db(database.size)
+        except database.Closing:
+            pass
         except Exception:
             _LOGGER.exception("The database could not be read")
         snap = self.snapshot()
@@ -514,6 +535,8 @@ class Keeper:
                 return run
             try:
                 self.size = await self._db(database.size)
+            except database.Closing:
+                pass
             except Exception:
                 _LOGGER.exception("The database could not be measured")
             await self._report()

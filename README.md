@@ -1,4 +1,4 @@
-# History Keeper 0.1.0
+# History Keeper 0.1.1
 
 Keeps chosen Home Assistant readings forever and trims everything else after 30 days.
 Built and tested against Home Assistant Core 2026.12.3 with the SQLite recorder.
@@ -47,5 +47,13 @@ then `pytest tests`.
 
 ## Releasing a new version
 1. Change the code, run the tests, raise `version` in `manifest.json`.
-2. Publish a GitHub release tagged `v<version>`. A tag alone is not enough.
-Home Assistant's Marketplace then offers it under Settings > Updates. It only reads public repositories.
+2. Push to `main`.
+Home Assistant's Marketplace then offers it under Settings > Updates. It looks at start and every
+48 hours, and only reads public repositories. Without GitHub releases it follows `main`; once there
+is a release, it follows the releases instead.
+
+## Changes
+- 0.1.1: stopping Home Assistant waits for every query, also a preview nobody waits for. A query
+  cut off by the recorder closing could crash Home Assistant while it was shutting down. The page
+  no longer jumps after saving.
+- 0.1.0: first version.

@@ -180,6 +180,8 @@ async def keeper(ready: HomeAssistant) -> AsyncGenerator[Keeper]:
     assert await ready.config_entries.async_setup(entry.entry_id)
     await ready.async_block_till_done()
     yield entry.runtime_data
+    # Home Assistant does this before the recorder closes; the recorder's test fixture does not
+    await entry.runtime_data.async_stop()
 
 
 async def keep(keeper: Keeper, *names: str, standard: int = 30, more: Any = ()) -> None:

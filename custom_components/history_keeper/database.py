@@ -23,6 +23,7 @@ from homeassistant.components.recorder.db_schema import (
     StatisticsShortTerm,
 )
 from homeassistant.components.recorder.tasks import RecorderTask
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.recorder import session_scope
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import make_url
@@ -100,8 +101,12 @@ def size(instance: Recorder) -> Size | None:
     return Size(pages * page, (pages - free) * page, disk_free)
 
 
-class Closing(Exception):
+class Closing(HomeAssistantError):
     """Home Assistant is stopping: the recorder is about to close its connections."""
+
+    def __init__(self) -> None:
+        """Also what the page shows."""
+        super().__init__("Home Assistant is stopping")
 
 
 # set while stopping; checked between queries, because a query on a connection the

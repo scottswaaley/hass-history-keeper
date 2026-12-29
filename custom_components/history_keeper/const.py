@@ -4,7 +4,7 @@ from typing import Final
 
 DOMAIN: Final = "history_keeper"
 NAME: Final = "History Keeper"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.1.1"
 PLATFORMS: Final = ["binary_sensor", "button", "sensor", "switch"]
 
 STORAGE_KEY: Final = DOMAIN

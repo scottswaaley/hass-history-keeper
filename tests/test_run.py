@@ -1,6 +1,8 @@
 """The nightly run against a real recorder."""
 
 import asyncio
+import threading
+import time
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -375,3 +377,34 @@ async def test_stopping_home_assistant_in_the_middle(keeper, history, ready) -> 
     assert keeper.state["last_good"] is None
     # taken up again within the hour after the restart
     assert keeper.state["last_try"] < task.result()["at"] - DAY
+
+
+@pytest.mark.parametrize("cancelled", [False, True])
+async def test_stopping_waits_for_a_preview(cancelled, keeper, history) -> None:
+    """A query must never be going on when the recorder closes its connections."""
+    await history.add("sensor.noise", 40)
+    started, finished = threading.Event(), threading.Event()
+    older = database._older
+
+    def slow(*args):
+        started.set()
+        time.sleep(0.5)
+        rows = older(*args)
+        finished.set()
+        return rows
+
+    with patch.object(database, "_older", slow):
+        task = asyncio.create_task(keeper.async_preview())
+        while not started.is_set():  # noqa: ASYNC110
+            await asyncio.sleep(0.01)
+        if cancelled:
+            task.cancel()
+            await asyncio.sleep(0)
+        assert not finished.is_set()
+        await keeper.async_stop()
+        assert finished.is_set()
+        assert not keeper.reading
+    with pytest.raises((database.Closing, asyncio.CancelledError)):
+        await task
+    with pytest.raises(database.Closing):
+        await keeper.async_preview()

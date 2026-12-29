@@ -317,8 +317,9 @@ class HistoryKeeperPanel extends HTMLElement {
   }
 
   _bar() {
-    if (this._note) return h("section", { class: "savebar good", role: "status" }, this._note);
-    if (!this._dirty) return h("div", { class: "row" }, this._btn("Preview tonight", () => this._preview(), "", "history_keeper/preview"));
+    // the note stands beside the button, so nothing moves when it goes
+    if (!this._dirty) return h("div", { class: "row" }, this._btn("Preview tonight", () => this._preview(), "", "history_keeper/preview"),
+      this._note ? h("span", { role: "status" }, this._note) : null);
     return h("section", { class: "savebar" }, h("div", { class: "row" }, h("span", { class: "grow" }, "Not saved yet"),
       this._btn("Discard", () => { this._reset(); this._render(); }),
       this._btn("Preview", () => this._preview(), "", "history_keeper/preview"),
