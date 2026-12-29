@@ -1,0 +1,29 @@
+# An ordinary automation, separate from History Keeper on purpose: if the
+# integration or the recorder does not start at all, this still tells you.
+alias: History Keeper watchdog
+description: Tells the phone when History Keeper is not running or has had no good run for 36 hours.
+mode: single
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.history_keeper_problem
+    to: unavailable
+    for: "01:00:00"
+  - trigger: time_pattern
+    hours: "/6"
+    minutes: 20
+conditions:
+  - condition: template
+    value_template: >
+      {% set last = states('sensor.history_keeper_last_good_run') | as_datetime(none) %}
+      {{ states('switch.history_keeper_practice_mode') in ['unavailable', 'unknown']
+         or last is none or now() - last > timedelta(hours=36) }}
+actions:
+  - action: script.notify_phone
+    data:
+      devices: [PHONE_DEVICE_ID]
+      title: History Keeper is not running
+      message: >
+        No good cleanup for 36 hours, or it did not start. Kept history is safe, the
+        database just grows. Look at Settings > Repairs.
+      tag: history_keeper_watchdog
+      caller_context: History Keeper watchdog

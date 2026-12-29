@@ -1,0 +1,159 @@
+{
+  "title": "History Keeper",
+  "config": {
+    "step": {
+      "user": {
+        "title": "History Keeper",
+        "description": "Adds a page to the sidebar where you choose which readings to keep forever. It starts in practice mode: it counts what it would delete and deletes nothing until you turn practice mode off."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "History Keeper is already set up."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "preview": {
+        "name": "Preview"
+      }
+    },
+    "sensor": {
+      "last_good_run": {
+        "name": "Last good run"
+      },
+      "rows_deleted": {
+        "name": "Rows deleted last night"
+      },
+      "database_size": {
+        "name": "Database size"
+      },
+      "growth_per_day": {
+        "name": "Growth per day"
+      }
+    },
+    "switch": {
+      "practice_mode": {
+        "name": "Practice mode"
+      }
+    }
+  },
+  "issues": {
+    "kept_rows_fell": {
+      "title": "Kept history went missing",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kept history went missing",
+            "description": "{text}\n\nPress Submit after you have checked, and the nightly cleanup goes on."
+          }
+        }
+      }
+    },
+    "global_days": {
+      "title": "Home Assistant itself would delete kept history",
+      "description": "{text}"
+    },
+    "late": {
+      "title": "No cleanup for two nights",
+      "description": "{text}"
+    },
+    "internals": {
+      "title": "Home Assistant changed its database code",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant changed its database code",
+            "description": "{text}\n\nPress Submit to let the cleanup run on this version anyway. It is safer to wait for an update of History Keeper."
+          }
+        }
+      }
+    },
+    "unusual": {
+      "title": "Tonight's cleanup is unusually big",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tonight's cleanup is unusually big",
+            "description": "{text}\n\nPress Submit to allow this amount for one night."
+          }
+        }
+      }
+    },
+    "missing": {
+      "title": "Kept readings are gone from Home Assistant",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kept readings are gone from Home Assistant",
+            "description": "{text}\n\nPress Submit if this is expected. The history stays and you hear no more about it."
+          }
+        }
+      }
+    },
+    "silent": {
+      "title": "Kept readings have no value",
+      "description": "{text}"
+    },
+    "not_recorded": {
+      "title": "Kept readings are not being recorded",
+      "description": "{text}"
+    },
+    "replaced": {
+      "title": "A kept reading looks replaced",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "A kept reading looks replaced",
+            "description": "{text}\n\nPress Submit to link them. To say no, or to link only some, use the History Keeper page."
+          }
+        }
+      }
+    },
+    "disk": {
+      "title": "Little disk space left",
+      "description": "{text}"
+    },
+    "growth": {
+      "title": "The database grows faster than usual",
+      "description": "{text}"
+    },
+    "paused": {
+      "title": "History Keeper is still paused",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "History Keeper is still paused",
+            "description": "{text}\n\nPress Submit to let the nightly cleanup run again."
+          }
+        }
+      }
+    },
+    "shorter_soon": {
+      "title": "Some history will be kept shorter",
+      "description": "{text}"
+    }
+  },
+  "services": {
+    "run_now": {
+      "name": "Run now",
+      "description": "Runs tonight's cleanup now. In practice mode it only counts."
+    },
+    "preview": {
+      "name": "Preview",
+      "description": "Returns what the next run would delete."
+    },
+    "pause": {
+      "name": "Pause",
+      "description": "Deletes nothing until you resume."
+    },
+    "resume": {
+      "name": "Resume",
+      "description": "Lets the nightly cleanup run again."
+    }
+  }
+}
