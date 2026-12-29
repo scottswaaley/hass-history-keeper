@@ -6,7 +6,7 @@ Built and tested against Home Assistant Core 2026.12.3 with the SQLite recorder.
 ## Install
 1. Fresh backup.
 2. `purge_keep_days: 36500` under `recorder:` in configuration.yaml. Leave `auto_purge` on.
-3. Copy `custom_components/history_keeper` to `/config/custom_components/`, restart.
+3. In Home Assistant's Marketplace, add this repository from its link, install it, restart.
 4. Settings > Devices & services > Add integration > History Keeper.
 5. On its page: add the readings to keep, choose phones, send a test.
 6. Press Practise now once, so there is a first good run.
@@ -57,3 +57,20 @@ is a release, it follows the releases instead.
   cut off by the recorder closing could crash Home Assistant while it was shutting down. The page
   no longer jumps after saving.
 - 0.1.0: first version.
+
+## Credits
+History Keeper learned a lot from two projects that came first. Both are MIT licensed. The code here
+was written for History Keeper, but the ideas below are theirs, and both are worth a look.
+
+- [Storage Manager](https://github.com/johnnyh1975/ha_storage-manager) by johnnyh1975 showed the
+  central trick: raise the global keep time, then trim everything else back every night. It also
+  showed how to find readings that no longer exist by asking the database, and that events and
+  5-minute statistics need trimming too. If you want to see and clean up everything that fills your
+  disk, or keep readings for up to two years, use it instead: it does far more than this.
+- [Recorder Tuning](https://github.com/bakerkj/ha-recorder-tuning) by Kenneth Baker (bakerkj) showed
+  how to purge per entity through Home Assistant's own `recorder.purge_entities` in batches of 100,
+  and that a dry run belongs on by default. If you prefer YAML and want to keep some readings
+  shorter, it is small and tidy.
+- The [Home Assistant](https://www.home-assistant.io/) recorder does all the actual deleting.
+
+Thank you.
